@@ -209,3 +209,36 @@ docker compose up -d --build
 * ✅ **Secure Credential Masking**: GitHub PAT managed via Jenkins credential store.
 * ✅ **Zero-Downtime Re-deployment**: Container lifecycle script manages stop, prune, start, and verification.
 * ✅ **Resource Retention Policy**: Jenkins log rotator keeps recent builds without eating host disk space.
+
+
+## Troubleshooting flow: where it broke, the command, the fix
+
+### Problem 1: Jenkins could not authenticate to GitHub
+**Symptom:** Checkout stage failed with authentication errors.
+**Debug:** Jenkins console output showed `Authentication failed` / permission denied during `git checkout`.
+**Root cause:** No credentials configured; embedding a token in the Jenkinsfile would leak secrets into Git.
+**Fix:** Created a GitHub Personal Access Token and stored it in Jenkins Credentials, referenced by ID in the pipeline — zero secrets in code.
+**Verify:** Checkout stage passes; a fresh clone works on every build.
+
+### Problem 2: A broken deploy could pass silently
+**Symptom:** Pipeline went green even when the deployed app was unhealthy.
+**Debug command:**
+```bash
+curl -f http://localhost:<app-port>/health || echo "UNHEALTHY"
+```
+**Root cause:** The pipeline deployed but never verified the running app.
+**Fix:** Added a smoke-test stage that calls `/health` after deployment and fails the whole build if the response is not healthy, plus automated cleanup so failed runs do not leave stale containers:
+```bash
+docker ps -a
+docker rm -f <container> 2>/dev/null || true
+```
+**Verify:** Deploy a deliberately broken build → pipeline fails at smoke test. Deploy a good build → green end to end.
+
+### Problem 3: Builds were not traceable
+**Symptom:** Could not tell which image version was running.
+**Fix:** Version-tagged every Docker image in the pipeline so each deployment maps to an exact build.
+**Verify:**
+```bash
+docker images
+docker inspect <container> --format '{{.Config.Image}}'
+```
