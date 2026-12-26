@@ -211,6 +211,7 @@ docker compose up -d --build
 * ✅ **Resource Retention Policy**: Jenkins log rotator keeps recent builds without eating host disk space.
 
 
+```
 ## Troubleshooting flow: where it broke, the command, the fix
 
 ### Problem 1: Jenkins could not authenticate to GitHub
