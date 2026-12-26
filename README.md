@@ -1,3 +1,11 @@
+## What this is
+A declarative Jenkins CI/CD pipeline that takes a GitHub push all the way to a verified deployment: checkout → unit tests → version-tagged Docker build → deploy → smoke test on /health → cleanup.
+
+## How it deploys
+Push to GitHub (webhook triggers Jenkins), or run the pipeline job manually. App: http://localhost:3000 · Health: http://localhost:3000/health
+
+---
+
 # 🚀 CI/CD Pipeline Automation: Jenkins | Docker | GitHub | Bash
 
 [![CI/CD Status](https://img.shields.io/badge/CI%2FCD-Jenkins%20Pipeline-blue.svg)](https://jenkins.io/)
